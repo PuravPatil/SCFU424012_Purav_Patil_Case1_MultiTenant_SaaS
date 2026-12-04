@@ -1,0 +1,11 @@
+{
+  "_comment": "SIMULATED / illustrative production policy for tenant-acme. Not applied anywhere in this prototype.",
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem", "dynamodb:DeleteItem"],
+    "Resource": ["arn:aws:dynamodb:us-east-1:000000000000:table/saas_records",
+                 "arn:aws:dynamodb:us-east-1:000000000000:table/saas_audit"],
+    "Condition": { "ForAllValues:StringEquals": { "dynamodb:LeadingKeys": ["tenant-acme"] } }
+  }]
+}

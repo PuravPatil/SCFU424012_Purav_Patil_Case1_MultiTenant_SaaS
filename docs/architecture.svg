@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 620" width="1140" height="620" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>
+  <rect width="1140" height="620" fill="#ffffff"/>
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f172a">Case 1 · Multi-Tenant SaaS Architecture on Kubernetes – architecture</text>
+  <text x="30" y="64" font-size="13" fill="#64748b">DynamoDB is emulated by Floci on http://localhost:4566. The Kubernetes layer (dashed) is REPRESENTED, not deployed – see k8s/ manifests.</text>
+
+  <!-- Dashboard -->
+  <rect x="30" y="100" width="210" height="200" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+  <text x="135" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">React Dashboard</text>
+  <text x="135" y="146" text-anchor="middle" font-size="12" fill="#475569">localhost:5173</text>
+  <rect x="48" y="160" width="174" height="34" rx="8" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="135" y="182" text-anchor="middle" font-size="12" fill="#075985">🚚 Tenant A view (Acme)</text>
+  <rect x="48" y="202" width="174" height="34" rx="8" fill="#fce7f3" stroke="#db2777"/>
+  <text x="135" y="224" text-anchor="middle" font-size="12" fill="#9d174d">🛍️ Tenant B view (Globex)</text>
+  <text x="135" y="260" text-anchor="middle" font-size="12" fill="#0f172a">Cross-tenant access lab</text>
+  <text x="135" y="280" text-anchor="middle" font-size="12" fill="#0f172a">Audit log · AWS call log</text>
+
+  <!-- K8s cluster -->
+  <rect x="290" y="90" width="430" height="440" rx="18" fill="#f8fafc" stroke="#64748b" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="505" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">☸ Kubernetes cluster (SIMULATED – represented only)</text>
+
+  <!-- API -->
+  <rect x="320" y="135" width="370" height="150" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="505" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#6d28d9">FastAPI backend (tenant-scoped API)</text>
+  <text x="340" y="186" font-size="12" fill="#0f172a">① X-Api-Key → tenant_id   (401 if missing/unknown)</text>
+  <text x="340" y="206" font-size="12" fill="#0f172a">② assert_same_tenant(): path/body tenant ≠ caller → 403</text>
+  <text x="340" y="226" font-size="12" fill="#0f172a">③ every DynamoDB key uses the CALLER's tenant_id</text>
+  <text x="340" y="246" font-size="12" fill="#0f172a">④ items re-checked after read (defence in depth)</text>
+  <text x="340" y="268" font-size="12" fill="#0f172a">⑤ DENIED events → audit (attacker + victim partitions)</text>
+
+  <!-- namespaces -->
+  <rect x="320" y="310" width="180" height="200" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="410" y="334" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">ns/tenant-acme</text>
+  <text x="334" y="358" font-size="11" fill="#0f172a">sa/tenant-acme-api</text>
+  <text x="334" y="376" font-size="11" fill="#0f172a">ResourceQuota cpu 2 / 4Gi</text>
+  <text x="334" y="394" font-size="11" fill="#0f172a">NetworkPolicy:</text>
+  <text x="334" y="410" font-size="11" fill="#0f172a">deny-cross-namespace</text>
+  <text x="334" y="436" font-size="11" fill="#475569">IAM (prod): dynamodb:</text>
+  <text x="334" y="452" font-size="11" fill="#475569">LeadingKeys = tenant-acme</text>
+
+  <rect x="510" y="310" width="180" height="200" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="600" y="334" text-anchor="middle" font-size="13" font-weight="700" fill="#9d174d">ns/tenant-globex</text>
+  <text x="524" y="358" font-size="11" fill="#0f172a">sa/tenant-globex-api</text>
+  <text x="524" y="376" font-size="11" fill="#0f172a">ResourceQuota cpu 2 / 4Gi</text>
+  <text x="524" y="394" font-size="11" fill="#0f172a">NetworkPolicy:</text>
+  <text x="524" y="410" font-size="11" fill="#0f172a">deny-cross-namespace</text>
+  <text x="524" y="436" font-size="11" fill="#475569">IAM (prod): dynamodb:</text>
+  <text x="524" y="452" font-size="11" fill="#475569">LeadingKeys = tenant-globex</text>
+  <line x1="500" y1="480" x2="510" y2="480" stroke="#dc2626" stroke-width="3"/>
+  <text x="505" y="500" text-anchor="middle" font-size="16" fill="#dc2626">✕</text>
+
+  <g transform="translate(40,0)">
+  <!-- Floci -->
+  <rect x="770" y="100" width="300" height="430" rx="16" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="920" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#15803d">Floci – local DynamoDB</text>
+  <text x="920" y="146" text-anchor="middle" font-size="12" fill="#475569">localhost:4566 · test/test · us-east-1</text>
+  <rect x="790" y="165" width="260" height="200" rx="12" fill="#ffffff" stroke="#22c55e"/>
+  <text x="805" y="190" font-size="14" font-weight="700" fill="#166534">table saas_records</text>
+  <text x="805" y="210" font-size="11" fill="#475569">PK tenant_id (HASH) · SK record_id (RANGE)</text>
+  <rect x="805" y="222" width="230" height="58" rx="8" fill="#e0f2fe"/>
+  <text x="815" y="242" font-size="12" font-family="Consolas, monospace" fill="#075985">tenant_id = tenant-acme</text>
+  <text x="815" y="262" font-size="11" fill="#0f172a">INV-…  INV-…  INV-…</text>
+  <rect x="805" y="290" width="230" height="58" rx="8" fill="#fce7f3"/>
+  <text x="815" y="310" font-size="12" font-family="Consolas, monospace" fill="#9d174d">tenant_id = tenant-globex</text>
+  <text x="815" y="330" font-size="11" fill="#0f172a">INV-…  INV-…  INV-…</text>
+  <rect x="790" y="380" width="260" height="90" rx="12" fill="#ffffff" stroke="#22c55e"/>
+  <text x="805" y="404" font-size="14" font-weight="700" fill="#166534">table saas_audit</text>
+  <text x="805" y="424" font-size="11" fill="#475569">PK tenant_id · SK event_id</text>
+  <text x="805" y="446" font-size="11" fill="#0f172a">ALLOWED / DENIED / NOT_FOUND events</text>
+  <text x="790" y="500" font-size="11" fill="#475569">APIs: CreateTable, ListTables, PutItem, GetItem,</text>
+  <text x="790" y="516" font-size="11" fill="#475569">Query, DeleteItem (conditional)</text>
+
+  </g>
+  <!-- arrows -->
+  <line x1="240" y1="200" x2="316" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="265" y="190" text-anchor="middle" font-size="10" fill="#334155">X-Api-Key</text>
+  <line x1="690" y1="230" x2="826" y2="250" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+  <text x="758" y="212" text-anchor="middle" font-size="11" fill="#334155">Query / GetItem</text>
+  <text x="758" y="226" text-anchor="middle" font-size="11" fill="#334155">keyed by caller</text>
+  <path d="M 135 300 L 135 556 L 960 556 L 960 536" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <text x="150" y="590" font-size="12" fill="#dc2626">Tenant A → GET /api/tenants/tenant-globex/records  ⇒  403 TENANT_ACCESS_DENIED (never reaches B's partition)</text>
+</svg>

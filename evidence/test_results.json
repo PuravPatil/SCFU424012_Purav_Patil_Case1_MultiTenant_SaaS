@@ -1,0 +1,126 @@
+{
+  "run_at": "2026-12-03 12:15:31",
+  "endpoint": "http://localhost:4566",
+  "emulator": "moto (sandbox stand-in for Floci)",
+  "passed": 13,
+  "total": 13,
+  "tests": [
+    {
+      "id": "T01",
+      "test": "Backend reaches DynamoDB on the local emulator",
+      "type": "normal",
+      "expected": "tables_ok=true via local endpoint",
+      "actual": "tables_ok=True endpoint=http://localhost:4566",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T02",
+      "test": "Tenant A lists own records",
+      "type": "normal",
+      "expected": "HTTP 200, every item tenant_id=tenant-acme",
+      "actual": "HTTP 200, 5 items, all A=True",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T03",
+      "test": "Tenant B lists own records (separate view)",
+      "type": "normal",
+      "expected": "HTTP 200, every item tenant_id=tenant-globex",
+      "actual": "HTTP 200, 5 items, all B=True",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T04",
+      "test": "Tenant A creates a record - visible to A only",
+      "type": "normal",
+      "expected": "HTTP 201, tenant_id=A, listed for A, NOT listed for B",
+      "actual": "HTTP 201, tenant_id=tenant-acme, in A=True, in B=False",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T05",
+      "test": "REQUIRED - Tenant A requests Tenant B's records",
+      "type": "failure",
+      "expected": "HTTP 403 TENANT_ACCESS_DENIED, no Tenant B data in response",
+      "actual": "HTTP 403, error=TENANT_ACCESS_DENIED, B data leaked=False",
+      "result": "PASS",
+      "detail": "Access denied: tenant-acme tried to read records belonging to tenant-globex."
+    },
+    {
+      "id": "T06",
+      "test": "Reverse direction - Tenant B requests Tenant A's records",
+      "type": "failure",
+      "expected": "HTTP 403 TENANT_ACCESS_DENIED",
+      "actual": "HTTP 403, error=TENANT_ACCESS_DENIED",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T07",
+      "test": "Tenant A fetches a Tenant B record by its ID (IDOR)",
+      "type": "failure",
+      "expected": "A gets HTTP 404 (no existence leak); B gets 200 for the same ID",
+      "actual": "A: HTTP 404 RECORD_NOT_FOUND; B: HTTP 200",
+      "result": "PASS",
+      "detail": "record INV-6CB30B7A"
+    },
+    {
+      "id": "T08",
+      "test": "Tenant A writes with spoofed tenant_id=B",
+      "type": "failure",
+      "expected": "HTTP 403, Tenant B record count unchanged",
+      "actual": "HTTP 403, B count 5 -> 5",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T09",
+      "test": "Tenant A tries to delete a Tenant B record",
+      "type": "failure",
+      "expected": "HTTP 404 for A, record still readable by B (200)",
+      "actual": "HTTP 404, B read after = 200",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T10",
+      "test": "Request without API key",
+      "type": "failure",
+      "expected": "HTTP 401 MISSING_API_KEY",
+      "actual": "HTTP 401 MISSING_API_KEY",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T11",
+      "test": "Request with unknown / revoked API key",
+      "type": "failure",
+      "expected": "HTTP 401 INVALID_API_KEY",
+      "actual": "HTTP 401 INVALID_API_KEY",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T12",
+      "test": "Denied attempt is written to the audit log (attacker + victim)",
+      "type": "normal",
+      "expected": "DENIED event A->B present in A's and B's audit partitions",
+      "actual": "in A audit=True, in B audit=True",
+      "result": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "T13",
+      "test": "Audit log itself is tenant-scoped",
+      "type": "normal",
+      "expected": "every event in A's audit involves tenant A",
+      "actual": "9 events, all involve A=True",
+      "result": "PASS",
+      "detail": ""
+    }
+  ]
+}

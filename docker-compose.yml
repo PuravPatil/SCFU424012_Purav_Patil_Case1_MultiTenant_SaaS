@@ -1,0 +1,8 @@
+# Floci - free local AWS emulator. Start with:  docker compose up -d
+services:
+  floci:
+    image: floci/floci:latest
+    ports:
+      - "4566:4566"
+    volumes:
+      - ./floci-data:/app/data

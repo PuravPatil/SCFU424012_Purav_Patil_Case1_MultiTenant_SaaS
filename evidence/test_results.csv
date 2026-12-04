@@ -1,0 +1,14 @@
+id,test,type,expected,actual,result,detail
+T01,Backend reaches DynamoDB on the local emulator,normal,tables_ok=true via local endpoint,tables_ok=True endpoint=http://localhost:4566,PASS,
+T02,Tenant A lists own records,normal,"HTTP 200, every item tenant_id=tenant-acme","HTTP 200, 5 items, all A=True",PASS,
+T03,Tenant B lists own records (separate view),normal,"HTTP 200, every item tenant_id=tenant-globex","HTTP 200, 5 items, all B=True",PASS,
+T04,Tenant A creates a record - visible to A only,normal,"HTTP 201, tenant_id=A, listed for A, NOT listed for B","HTTP 201, tenant_id=tenant-acme, in A=True, in B=False",PASS,
+T05,REQUIRED - Tenant A requests Tenant B's records,failure,"HTTP 403 TENANT_ACCESS_DENIED, no Tenant B data in response","HTTP 403, error=TENANT_ACCESS_DENIED, B data leaked=False",PASS,Access denied: tenant-acme tried to read records belonging to tenant-globex.
+T06,Reverse direction - Tenant B requests Tenant A's records,failure,HTTP 403 TENANT_ACCESS_DENIED,"HTTP 403, error=TENANT_ACCESS_DENIED",PASS,
+T07,Tenant A fetches a Tenant B record by its ID (IDOR),failure,A gets HTTP 404 (no existence leak); B gets 200 for the same ID,A: HTTP 404 RECORD_NOT_FOUND; B: HTTP 200,PASS,record INV-6CB30B7A
+T08,Tenant A writes with spoofed tenant_id=B,failure,"HTTP 403, Tenant B record count unchanged","HTTP 403, B count 5 -> 5",PASS,
+T09,Tenant A tries to delete a Tenant B record,failure,"HTTP 404 for A, record still readable by B (200)","HTTP 404, B read after = 200",PASS,
+T10,Request without API key,failure,HTTP 401 MISSING_API_KEY,HTTP 401 MISSING_API_KEY,PASS,
+T11,Request with unknown / revoked API key,failure,HTTP 401 INVALID_API_KEY,HTTP 401 INVALID_API_KEY,PASS,
+T12,Denied attempt is written to the audit log (attacker + victim),normal,DENIED event A->B present in A's and B's audit partitions,"in A audit=True, in B audit=True",PASS,
+T13,Audit log itself is tenant-scoped,normal,every event in A's audit involves tenant A,"9 events, all involve A=True",PASS,

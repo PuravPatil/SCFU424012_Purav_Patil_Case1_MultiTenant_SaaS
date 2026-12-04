@@ -1,0 +1,59 @@
+# SIMULATED - represents the Kubernetes isolation model. NOT deployed in this prototype.
+# One namespace per tenant, its own ServiceAccount, a ResourceQuota, and a NetworkPolicy
+# that only allows traffic from the same namespace (+ the shared ingress controller).
+# In production the ServiceAccount maps (IRSA) to an IAM role restricted with
+# dynamodb:LeadingKeys = <tenant_id>, so even a compromised pod cannot read other partitions.
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: tenant-acme, labels: { tenant: tenant-acme } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tenant-acme-api
+  namespace: tenant-acme
+  annotations: { eks.amazonaws.com/role-arn: "arn:aws:iam::000000000000:role/tenant-acme-dynamodb (illustrative)" }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: tenant-quota, namespace: tenant-acme }
+spec: { hard: { requests.cpu: "2", requests.memory: 4Gi, pods: "10" } }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: deny-cross-namespace, namespace: tenant-acme }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}                                   # same namespace
+        - namespaceSelector: { matchLabels: { role: ingress } }   # shared ingress only
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: tenant-globex, labels: { tenant: tenant-globex } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tenant-globex-api
+  namespace: tenant-globex
+  annotations: { eks.amazonaws.com/role-arn: "arn:aws:iam::000000000000:role/tenant-globex-dynamodb (illustrative)" }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: tenant-quota, namespace: tenant-globex }
+spec: { hard: { requests.cpu: "2", requests.memory: 4Gi, pods: "10" } }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: deny-cross-namespace, namespace: tenant-globex }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector: { matchLabels: { role: ingress } }
